@@ -18,6 +18,9 @@
 <style>
 body{margin:0;background:#ECEAE4}
 .mt-cimgs img{cursor:zoom-in}
+@keyframes mt-keepb{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.mt-keep-ar{display:inline-block;animation:mt-keepb 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.mt-keep-ar{animation:none}}
 .mt-lb{font-family:'Instrument Sans',sans-serif;position:fixed;left:0;right:0;bottom:0;top:var(--mt-hdr,50px);z-index:45;background:#F7F4EC;color:#2B2E30;display:flex;flex-direction:column;animation:mt-fade .2s ease both}
 .mt-lb-bar{background:rgba(247,244,236,.92);border-bottom:1px solid #E4DCCB}
 .mt-lb-in{max-width:1600px;margin:0 auto;padding:10px 16px 10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -620,6 +623,7 @@ img{-webkit-user-drag:none}
 <div class="mt-oi"><div class="mt-oi-l" style="font-family: 'Space Mono', monospace; font-size: 11px; color: #9A9EA1; margin-bottom: 8px">STUDIO</div><div class="mt-oi-v">Zurich, Switzerland</div></div>
 </div>
 </div>
+<div class="mt-keep" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: {{f.keepTop}}; z-index: 1; text-align: center; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #9A9EA1; pointer-events: none; opacity: {{f.keepO}}; visibility: {{f.keepVis}}">Keep scrolling <span class="mt-keep-ar">↓</span></div>
 <div class="mt-obottom" style="position: absolute; left: 24px; bottom: 3vh; z-index: 1; font-family: 'Space Mono', monospace; font-size: 12px; color: #9A9EA1; display: flex; gap: 14px; align-items: baseline"><span aria-hidden="true" class="mt-ohint">{{f.hint}}</span><a href="#top" onClick="{{ rewind }}" class="mt-u" style="color: #F4F2EC; visibility: {{f.infoVis}}; opacity: {{f.infoO}}">⟲ Rewind to the top</a></div>
 <div class="mt-obottom mt-ocopy" style="position: absolute; right: 24px; bottom: 3vh; z-index: 1; font-family: 'Space Mono', monospace; font-size: 12px; color: #9A9EA1; opacity: {{f.infoO}}; display: flex; align-items: center; gap: 18px"><span class="mt-orec"><span class="mt-rec" aria-hidden="true"></span><span class="mt-hide-s">REC · </span>Open for freelance</span><span>© 2026<span class="mt-hide-s"> Lou Travis Diethelm</span></span></div>
 </div>
@@ -1084,6 +1088,8 @@ class Component extends DCLogic {
       hx: (mx * -30).toFixed(1) + 'px', hy: (my * -16).toFixed(1) + 'px',
       hx2: (mx * 30).toFixed(1) + 'px', hy2: (my * 16).toFixed(1) + 'px',
       t1: oFit ? oFit.t1 : 'calc(50% + ' + (parseInt(cs.t1.slice(10)) + 34) + 'px)', t2: oFit ? oFit.t2 : 'calc(50% + ' + (parseInt(cs.t2.slice(10)) + 40) + 'px)',
+      keepTop: 'min(calc(' + cs.top + ' + ' + Math.round(128 * parseFloat(cs.scale) * 1700 / Math.max(200, 1700 - parseFloat(cs.tapeZ)) + 22) + 'px), ' + Math.round(vh - 44) + 'px)',
+      keepO: (oin * (1 - parseFloat(cs.creamO)) * (1 - clamp((orun - 0.42) / 0.08)) * (1 - clamp((this.state.rw || 0) / 0.2))).toFixed(3), keepVis: (oin > 0 && orun < 0.5 && parseFloat(cs.creamO) < 1) ? 'visible' : 'hidden',
       hint: orun < 0.3 ? 'Flipping back…' : (orun < 0.7 ? 'Rewinding…' : 'End of tape.')
     });
     const mkTape = (x, i, num, span, ratio) => ({
