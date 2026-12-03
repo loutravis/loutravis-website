@@ -27,7 +27,7 @@ body{margin:0;background:#ECEAE4}
 .mt-lb-cap b{font-weight:400;color:#D7262E}
 @media (max-width: 760px){.mt-lb-in{padding:8px 12px 8px 16px}}
 @media (prefers-reduced-motion: reduce){.mt-lb{animation:none}}
-.mt-svc{display:block;border-bottom:1px solid #CFC9BC}
+.mt-svc{display:block;background:#F7F4EC;border-radius:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,.3);padding:clamp(8px,1.4vw,24px) clamp(20px,3vw,44px)}.mt-svc .mt-svc-row{border-top-color:#DDD6C6}.mt-svc .mt-svc-row:first-child{border-top:0}
 .mt-svc-row{display:grid;grid-template-columns:48px minmax(200px,3fr) minmax(0,5fr) minmax(0,4fr);gap:8px 24px;padding:18px 0 20px;border-top:1px solid #CFC9BC;align-items:baseline}
 .mt-svc-n{font-family:'Space Mono',monospace;font-size:11px;color:#5A5E62}
 .mt-svc-t{display:block;font-weight:600;font-size:17px;color:#17191A}
@@ -514,7 +514,7 @@ img{-webkit-user-drag:none}
 <a href="#contact-end" class="mt-ncue" aria-label="Keep scrolling to the outro and contact"><span class="mt-ncue-l" aria-hidden="true"></span><span>Keep scrolling · Outro next</span></a>
 </section>
 
-<section id="contact" aria-label="Contact" onMouseMove="{{ onHeroMove }}" onMouseLeave="{{ onHeroLeave }}" style="position: relative; height: 150vh; background: #ECEAE4">
+<section id="contact" aria-label="Contact" onMouseMove="{{ onHeroMove }}" onMouseLeave="{{ onHeroLeave }}" style="position: relative; height: 125vh; background: #ECEAE4">
 <div id="contact-end" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 1px; height: 1px"></div>
 <div class="mt-sr" style="display: {{f.srDisp}}"><h2 style="margin: 0 0 6px; font-size: 16px">Contact</h2><a href="mailto:loutravis.grafik@gmail.com?subject=Job%20inquiry%20%E2%80%93%20%5Byour%20company%20/%20project%5D&amp;body=Hi%20Lou%2C%0A%0AWe%27d%20like%20to%20work%20with%20you.%0A%0AProject%3A%0AWhat%20we%20need%20%28campaign%2C%20logo%2C%20key%20visual%2C%20motion%20%E2%80%A6%29%3A%0ATimeline%3A%0ABudget%3A%0A%0ABest%20regards%2C%0A">loutravis.grafik@gmail.com</a> · <a href="https://www.instagram.com/lou.travis/" target="_blank" rel="noopener">Instagram</a> · <a href="{{soundcloud}}" target="_blank" rel="noopener">SoundCloud</a></div>
 <div style="position: fixed; left: 0; right: var(--mt-sbw, 0px); top: 0; height: {{stageH}}; z-index: 30; overflow: hidden; clip-path: inset(0); contain: paint; visibility: {{f.vis}}; opacity: {{f.layerO}}; pointer-events: {{f.pe}}; background: radial-gradient(120% 90% at 50% 42%, #161718 0%, #050505 55%, #000000 100%); color: #F4F2EC">
@@ -884,7 +884,7 @@ class Component extends DCLogic {
     if (y < oTop - vh) { this.outroDone = false; return; }
     if (this.reduce || this.outroAnim || this.caseAnim || this.rwRaf || this.outroDone || y <= last) return;
     const end = Math.max(0, document.documentElement.scrollHeight - vh);
-    if (y < oTop - vh + oLen * 0.33 || y >= end - 4) return;
+    if (y < oTop - vh + oLen * 0.40 || y >= end - 4) return;
     this.outroDone = true;
     const from = y, t0 = performance.now(), dur = Math.min(4200, Math.max(2400, (end - from) / vh * 2600));
     const stop = () => { cancelAnimationFrame(this.outroAnim); this.outroAnim = 0; window.removeEventListener('wheel', stop); window.removeEventListener('touchstart', stop); window.removeEventListener('keydown', stop); };
@@ -1054,9 +1054,9 @@ class Component extends DCLogic {
     });
     const oTop = this.outroTop || 1e9, oLen = Math.max(1, this.outroH || vh * 1.3);
     const oq = clamp((this.state.sy - (oTop - vh)) / oLen);
-    const oin = clamp(oq / 0.05), orun = clamp((oq - 0.05) / 0.70), ocl = clamp((orun - 0.4) / 0.6);
+    const oin = clamp(oq / 0.05), orun = clamp((oq - 0.05) / 0.70), pw = 0.88 - 0.09 * clamp(orun / 0.22) - 0.29 * clamp((orun - 0.5) / 0.5);
     const OUTRO = 'Thanks for listening. This tape rewinds itself, so come back anytime, flip it, play it loud. Got a brief? Press record.';
-    let cs = this.caseState(0.88 - 0.38 * ocl, mx, my, vw, vh);
+    let cs = this.caseState(pw, mx, my, vw, vh);
     let oFit = null, oHide = false, hFs = null;
     if (this.oHeadH && this.oInfoTop && this.oH2) {
       const top0 = vw < 760 ? 64 : 100, avail = this.oInfoTop - 20 - top0;
@@ -1072,14 +1072,14 @@ class Component extends DCLogic {
       const cy = top0 + Math.max(0, (avail - hh - caseH) / 2) + hh + caseH / 2;
       const rwk = this.state.rw || 0, rwe = rwk < 0.5 ? 4 * rwk * rwk * rwk : 1 - Math.pow(-2 * rwk + 2, 3) / 2;
       const cyG = rwk > 0 ? cy + ((t1b + t2t) / 2 - cy) * rwe : cy;
-      cs = this.caseState(0.88 - 0.38 * ocl, mx, my, vw, vh, cyG, sMax);
+      cs = this.caseState(pw, mx, my, vw, vh, cyG, sMax);
       oFit = { t1: (HH - (cy - caseH / 2 - gap)).toFixed(1) + 'px', t2: (HH - (cy + caseH / 2) - 40).toFixed(1) + 'px' };
     }
     const f = Object.assign(cs, {
       infoO: (clamp((orun - 0.72) / 0.22) * (1 - clamp((this.state.rw || 0) / 0.45))).toFixed(3), infoY: ((1 - clamp((orun - 0.72) / 0.22)) * 24 + 18 * clamp((this.state.rw || 0) / 0.45)).toFixed(1) + 'px',
       hFs: hFs ? hFs.toFixed(1) + 'px' : 'clamp(30px, min(9.6vw, 13vh), 160px)',
       txtA: OUTRO, txtB: '', caseO: oHide ? (1 - clamp((orun - 0.66) / 0.08)).toFixed(3) : '1',
-      vis: oq > 0 ? 'visible' : 'hidden', layerO: oin.toFixed(3), pe: oin >= 1 ? 'auto' : 'none',
+      vis: oq > 0 ? 'visible' : 'hidden', layerO: (oin * (1 - parseFloat(cs.creamO))).toFixed(3), pe: oin >= 1 ? 'auto' : 'none',
       infoVis: orun > 0.74 ? 'visible' : 'hidden', srDisp: orun > 0.74 ? 'none' : 'block',
       hx: (mx * -30).toFixed(1) + 'px', hy: (my * -16).toFixed(1) + 'px',
       hx2: (mx * 30).toFixed(1) + 'px', hy2: (my * 16).toFixed(1) + 'px',
