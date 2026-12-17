@@ -736,6 +736,44 @@ class Component extends DCLogic {
       [60, 250, 600, 1000].forEach((t) => setTimeout(() => { if (window.scrollX) window.scrollTo(0, window.scrollY); if (this.syncHdr) this.syncHdr(); this.onScroll(); }, t));
     };
     window.addEventListener('orientationchange', this.onOrient);
+    // keep the reader at the same spot when the phone is turned (portrait <-> landscape)
+    this.ancW = window.innerWidth; this.ancBusy = false; this.anc = null;
+    const isFixed = (n) => { for (; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { const p = getComputedStyle(n).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+    this.pickAnc = () => {
+      if (this.ancBusy) return;
+      const hd = document.querySelector('header'); const line = (hd ? hd.getBoundingClientRect().bottom : 0) + 12;
+      let el = null;
+      [0.3, 0.5, 0.7, 0.15].forEach((fx) => {
+        let c = null;
+        try { c = (document.elementsFromPoint(window.innerWidth * fx, line) || []).find((e) => e !== document.body && e !== document.documentElement && !isFixed(e)) || null; } catch (e) {}
+        while (c && c.parentElement && c.parentElement !== document.body && c.getBoundingClientRect().height < 40) c = c.parentElement;
+        if (c && (!el || c.getBoundingClientRect().height < el.getBoundingClientRect().height)) el = c;
+      });
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      this.anc = { el, frac: r.height > 0 ? (line - r.top) / r.height : 0, line };
+    };
+    this.ancRaf = 0;
+    this.onAncScroll = () => { if (this.ancBusy || this.ancRaf) return; this.ancRaf = requestAnimationFrame(() => { this.ancRaf = 0; this.pickAnc(); }); };
+    window.addEventListener('scroll', this.onAncScroll, { passive: true });
+    this.goAnc = () => {
+      const a = this.anc; if (!a || !a.el || !a.el.isConnected) return;
+      const hd = document.querySelector('header'); const line = (hd ? hd.getBoundingClientRect().bottom : 0) + 12;
+      const r = a.el.getBoundingClientRect();
+      const y = Math.max(0, Math.round(window.scrollY + r.top + a.frac * r.height - line));
+      if (Math.abs(y - window.scrollY) > 1) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    };
+    this.ancStart = () => {
+      this.ancBusy = true; cancelAnimationFrame(this.ancRaf); this.ancRaf = 0;
+      clearTimeout(this.ancT1); clearTimeout(this.ancT2); clearTimeout(this.ancT3);
+      this.ancT1 = setTimeout(() => requestAnimationFrame(this.goAnc), 120);
+      this.ancT2 = setTimeout(() => requestAnimationFrame(this.goAnc), 450);
+      this.ancT3 = setTimeout(() => { this.goAnc(); setTimeout(() => { this.ancBusy = false; }, 350); }, 1150);
+    };
+    this.onAncResize = () => { if (Math.abs(window.innerWidth - this.ancW) < 2) return; this.ancW = window.innerWidth; this.ancStart(); };  // real width change only, not the address bar
+    window.addEventListener('resize', this.onAncResize, { passive: true });
+    window.addEventListener('orientationchange', () => { this.ancStart(); });
+    setTimeout(() => this.pickAnc(), 600);
     this.onMq = () => this.onOrient(); try { const mq = window.matchMedia('(orientation: portrait)'); if (mq.addEventListener) mq.addEventListener('change', this.onMq); } catch (e) {}
     if (window.visualViewport) window.visualViewport.addEventListener('resize', this.onScroll, { passive: true });
     this.onScroll();
@@ -891,7 +929,7 @@ class Component extends DCLogic {
     const vh = window.innerHeight || 900, oTop = this.outroTop, oLen = this.outroH;
     if (!oTop || !oLen) return;
     if (y < oTop - vh) { this.outroDone = false; return; }
-    if (this.reduce || this.outroAnim || this.caseAnim || this.rwRaf || this.outroDone || y <= last) return;
+    if (this.reduce || this.outroAnim || this.caseAnim || this.rwRaf || this.outroDone || this.ancBusy || y <= last) return;
     const end = Math.max(0, document.documentElement.scrollHeight - vh);
     if (y < oTop - vh + oLen * 0.06 || y >= end - 4) return;
     this.outroDone = true;
